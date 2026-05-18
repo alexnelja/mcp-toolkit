@@ -65,6 +65,27 @@ Then in claude.ai: Settings → Integrations → Add Custom MCP → paste the `h
 
 Manual alternative: `fastmcp run server.py -t sse --port 8100` or `-t streamable-http`.
 
+## Tool Reference
+
+Per-tool documentation lives in [`docs/tools/`](docs/tools/).
+
+| Tool | Group | Reference |
+|------|-------|-----------|
+| `uiux_search` | UI/UX Pro Max | [docs/tools/uiux_search.md](docs/tools/uiux_search.md) |
+| `uiux_design_system` | UI/UX Pro Max | [docs/tools/uiux_design_system.md](docs/tools/uiux_design_system.md) |
+| `uiux_stack_guidelines` | UI/UX Pro Max | [docs/tools/uiux_stack_guidelines.md](docs/tools/uiux_stack_guidelines.md) |
+| `uiux_list_domains` | UI/UX Pro Max | [docs/tools/uiux_list_domains.md](docs/tools/uiux_list_domains.md) |
+| `list_commands` | Command Suite | [docs/tools/list_commands.md](docs/tools/list_commands.md) |
+| `get_command` | Command Suite | [docs/tools/get_command.md](docs/tools/get_command.md) |
+| `search_commands` | Command Suite | [docs/tools/search_commands.md](docs/tools/search_commands.md) |
+| `list_agents` | Command Suite | [docs/tools/list_agents.md](docs/tools/list_agents.md) |
+| `get_agent` | Command Suite | [docs/tools/get_agent.md](docs/tools/get_agent.md) |
+| `list_skills` | Superpowers | [docs/tools/list_skills.md](docs/tools/list_skills.md) |
+| `get_skill` | Superpowers | [docs/tools/get_skill.md](docs/tools/get_skill.md) |
+| `get_skill_file` | Superpowers | [docs/tools/get_skill_file.md](docs/tools/get_skill_file.md) |
+| `search_skills` | Superpowers | [docs/tools/search_skills.md](docs/tools/search_skills.md) |
+| `get_workflow` | Superpowers | [docs/tools/get_workflow.md](docs/tools/get_workflow.md) |
+
 ## Architecture
 
 ```
