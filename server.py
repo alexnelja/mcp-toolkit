@@ -216,10 +216,13 @@ def get_command(command_name: str) -> str:
         command_name: e.g. "dev:code-review", "test:write-tests", "deploy:prepare-release"
     """
     name = command_name.lstrip("/")
-    path = COMMANDS_DIR / (name.replace(":", "/") + ".md")
-    if not path.exists():
-        path = COMMANDS_DIR / (name + ".md")
-    if not path.exists():
+    base = COMMANDS_DIR.resolve()
+    candidates = [
+        (COMMANDS_DIR / (name.replace(":", "/") + ".md")).resolve(),
+        (COMMANDS_DIR / (name + ".md")).resolve(),
+    ]
+    path = next((p for p in candidates if p.is_relative_to(base) and p.is_file()), None)
+    if path is None:
         return f"Command '{command_name}' not found. Use list_commands() or search_commands()."
     return f"## /{name}\n\n{path.read_text(errors='replace')}"
 
@@ -296,12 +299,17 @@ def get_agent(agent_name: str) -> str:
     Args:
         agent_name: e.g. "code-auditor", "development/frontend-developer", "release-manager"
     """
-    path = AGENTS_DIR / (agent_name + ".md")
-    if not path.exists():
+    base = AGENTS_DIR.resolve()
+    full = (AGENTS_DIR / (agent_name + ".md")).resolve()
+    path = full if full.is_relative_to(base) and full.is_file() else None
+    if path is None:
         for md in AGENTS_DIR.rglob("*.md"):
             if md.stem == agent_name or str(md.relative_to(AGENTS_DIR)).removesuffix(".md") == agent_name:
-                path = md; break
-    if not path.exists():
+                resolved = md.resolve()
+                if resolved.is_relative_to(base) and resolved.is_file():
+                    path = resolved
+                    break
+    if path is None:
         return f"Agent '{agent_name}' not found. Use list_agents()."
     return f"## Agent: {agent_name}\n\n{path.read_text(errors='replace')}"
 
@@ -312,8 +320,12 @@ SUPERPOWERS = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKIL
 
 
 def _skill_info(name: str) -> dict | None:
-    skill_md = SKILLS_DIR / name / "SKILL.md"
-    if not skill_md.exists():
+    skills_base = SKILLS_DIR.resolve()
+    skill_dir = (SKILLS_DIR / name).resolve()
+    if not skill_dir.is_relative_to(skills_base) or skill_dir == skills_base:
+        return None
+    skill_md = (skill_dir / "SKILL.md").resolve()
+    if not skill_md.is_relative_to(skill_dir) or not skill_md.is_file():
         return None
     content = skill_md.read_text(errors="replace")
     info = {"name": name, "description": "", "content": content}
@@ -367,8 +379,12 @@ def get_skill_file(skill_name: str, file_path: str) -> str:
         skill_name: e.g. "systematic-debugging"
         file_path: Relative path, e.g. "root-cause-tracing.md"
     """
-    full = SKILLS_DIR / skill_name / file_path
-    if not full.exists() or not full.is_relative_to(SKILLS_DIR / skill_name):
+    skills_base = SKILLS_DIR.resolve()
+    base = (SKILLS_DIR / skill_name).resolve()
+    if not base.is_relative_to(skills_base) or base == skills_base:
+        return f"File '{file_path}' not found in skill '{skill_name}'."
+    full = (base / file_path).resolve()
+    if not full.is_relative_to(base) or not full.is_file():
         return f"File '{file_path}' not found in skill '{skill_name}'."
     return f"## {skill_name}/{file_path}\n\n{full.read_text(errors='replace')}"
 
