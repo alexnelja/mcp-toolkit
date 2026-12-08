@@ -6,7 +6,11 @@ A unified Python MCP (Model Context Protocol) server built on FastMCP that expos
 
 ## Status
 
-**Working** — server runs via stdio, SSE, or streamable-HTTP; `start.sh` publishes it through a Cloudflare tunnel for claude.ai integration.
+**8 December 2026: archived.** No further work is planned. The bundled commands, agents, skills and design data are a snapshot of third-party projects taken on 27 March 2026; use the upstream projects (Superpowers, Claude Command Suite, UI/UX Pro Max) directly instead.
+
+**Caution: do not run `start.sh` as it stands.** It publishes the server through a Cloudflare quick tunnel with no authentication, so anyone who has the `trycloudflare.com` URL can call every tool. It also binds the server to `0.0.0.0`, so `--no-tunnel` still exposes it to the local network. The tools that read files by name (`get_skill_file`, `get_command`, `get_agent`) do not confine the requested path to the content folders. Use the stdio setup below if the server is needed at all.
+
+**Working at the last commit (14 April 2026)** — server runs via stdio, SSE, or streamable-HTTP; `start.sh` publishes it through a Cloudflare tunnel for claude.ai integration.
 
 **14 tools exposed:**
 
@@ -58,7 +62,7 @@ claude mcp add mcp-toolkit -- python3 -m fastmcp run /absolute/path/to/server.py
 
 ```bash
 ./start.sh              # server on :8100 + cloudflared tunnel (prints trycloudflare.com URL)
-./start.sh --no-tunnel  # local-only
+./start.sh --no-tunnel  # no tunnel, but still bound to 0.0.0.0 (reachable on the local network)
 ```
 
 Then in claude.ai: Settings → Integrations → Add Custom MCP → paste the `https://…trycloudflare.com/mcp` URL.
